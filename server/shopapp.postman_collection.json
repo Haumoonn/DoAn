@@ -1,0 +1,57 @@
+{
+  "info": {
+    "name": "shopapp",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Product",
+      "item": [
+        { "name": "GET api/products", "request": { "method": "GET", "url": "http://localhost:5000/api/products" } },
+        { "name": "GET api/products/:id", "request": { "method": "GET", "url": "http://localhost:5000/api/products/1" } },
+        { "name": "POST api/products", "request": { "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sản phẩm mới\",\n  \"price\": 100\n}" }, "url": "http://localhost:5000/api/products" } },
+        { "name": "PUT api/products/:id", "request": { "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Cập nhật sản phẩm\",\n  \"price\": 120\n}" }, "url": "http://localhost:5000/api/products/1" } },
+        { "name": "DELETE api/products/:id", "request": { "method": "DELETE", "url": "http://localhost:5000/api/products/1" } }
+      ]
+    },
+    {
+      "name": "Category",
+      "item": [
+        { "name": "GET api/categories", "request": { "method": "GET", "url": "http://localhost:5000/api/categories" } },
+        { "name": "GET api/categories/:id", "request": { "method": "GET", "url": "http://localhost:5000/api/categories/1" } },
+        { "name": "POST api/categories", "request": { "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Điện thoại\",\n  \"description\": \"Danh mục điện thoại\"\n}" }, "url": "http://localhost:5000/api/categories" } },
+        { "name": "PUT api/categories/:id", "request": { "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Laptop\",\n  \"description\": \"Danh mục máy tính xách tay\"\n}" }, "url": "http://localhost:5000/api/categories/1" } },
+        { "name": "DELETE api/categories/:id", "request": { "method": "DELETE", "url": "http://localhost:5000/api/categories/1" } }
+      ]
+    },
+    {
+      "name": "Order",
+      "item": [
+        { "name": "GET api/orders", "request": { "method": "GET", "url": "http://localhost:5000/api/orders" } },
+        { "name": "GET api/orders/:id", "request": { "method": "GET", "url": "http://localhost:5000/api/orders/1" } },
+        { "name": "POST api/orders", "request": { "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"totalAmount\": 500\n}" }, "url": "http://localhost:5000/api/orders" } },
+        { "name": "PUT api/orders/:id", "request": { "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"status\": \"completed\"\n}" }, "url": "http://localhost:5000/api/orders/1" } },
+        { "name": "DELETE api/orders/:id", "request": { "method": "DELETE", "url": "http://localhost:5000/api/orders/1" } }
+      ]
+    },
+    {
+      "name": "OrderDetail",
+      "item": [
+        { "name": "GET api/orderDetails", "request": { "method": "GET", "url": "http://localhost:5000/api/orderDetails" } },
+        { "name": "GET api/orderDetails/:id", "request": { "method": "GET", "url": "http://localhost:5000/api/orderDetails/1" } },
+        { "name": "POST api/orderDetails", "request": { "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"orderId\": 1,\n  \"productId\": 1,\n  \"quantity\": 2\n}" }, "url": "http://localhost:5000/api/orderDetails" } },
+        { "name": "DELETE api/orderDetails/:id", "request": { "method": "DELETE", "url": "http://localhost:5000/api/orderDetails/1" } }
+      ]
+    },
+    {
+      "name": "User",
+      "item": [
+        { "name": "GET api/users", "request": { "method": "GET", "url": "http://localhost:5000/api/users" } },
+        { "name": "GET api/users/:id", "request": { "method": "GET", "url": "http://localhost:5000/api/users/1" } },
+        { "name": "POST api/users", "request": { "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@gmail.com\",\n  \"password\": \"123456\"\n}" }, "url": "http://localhost:5000/api/users" } },
+        { "name": "PUT api/users/:id", "request": { "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": { "mode": "raw", "raw": "{\n  \"username\": \"updateduser\"\n}" }, "url": "http://localhost:5000/api/users/1" } },
+        { "name": "DELETE api/users/:id", "request": { "method": "DELETE", "url": "http://localhost:5000/api/users/1" } }
+      ]
+    }
+  ]
+}
