@@ -16,7 +16,7 @@ export default function useDashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [ov, mo, ye] = await Promise.all([
+        const [ov, mo, ye, tp] = await Promise.all([
           getOverview(),
           getRevenueByMonth(),
           getRevenueByYear(),
@@ -26,6 +26,7 @@ export default function useDashboard() {
         setOverview(ov.data.data);
         setMonthly(mo.data.data);
         setYearly(ye.data.data);
+        setTodayProducts(tp.data.data || []);
       } catch (err) {
         console.error("Dashboard error:", err);
       } finally {

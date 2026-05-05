@@ -29,7 +29,6 @@ const OrderManagement = () => {
       let url = `http://localhost:5000/api/orders/user/${user.id}?page=${page}`;
       if (statusFilter) url += `&status=${statusFilter}`;
 
-      console.log('Fetching URL:', url);
 
       const res = await fetch(url, {
         headers: { 
@@ -43,7 +42,6 @@ const OrderManagement = () => {
       }
 
       const result = await res.json();
-      console.log('API Response:', result);
 
       const ordersData = Array.isArray(result.data) ? result.data : [];
       const paginationData = result.pagination || {};

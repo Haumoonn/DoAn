@@ -123,10 +123,10 @@ const ProductDetail = () => {
           </div>
         </div>
       </nav>
-      <div className="max-w-6xl py-5 mx-auto bg-white font-sans text-[#333]">
-        <div className="flex flex-col md:flex-row gap-8">
+      <div className="max-w-6xl py-2 mx-auto bg-white font-sans text-[#333]">
+        <div className="flex flex-col md:flex-row gap-6">
         {/* --- CỘT TRÁI: HÌNH ẢNH --- */}
-        <div className="w-full md:w-1/2">
+        <div className="w-full md:w-[40%] sticky top-4 ">
           <div className="relative group border border-gray-200 rounded-sm overflow-hidden mb-4 aspect-square bg-gray-50">
             <img 
               src={currentImage} 
@@ -172,7 +172,7 @@ const ProductDetail = () => {
         </div>
 
         {/* --- CỘT PHẢI: THÔNG TIN --- */}
-        <div className="w-full md:w-1/2 space-y-5">
+        <div className="w-full md:w-[55%] space-y-4">
           <h1 className="text-2xl md:text-3xl font-bold text-gray-800 uppercase tracking-wide">
             {product.name}
           </h1>
@@ -265,7 +265,7 @@ const ProductDetail = () => {
           </p>
 
           {/* Nút hành động */}
-          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-4 pt-4 md:w-[40%]">
             <button 
               className="flex-1 bg-[#f58220] hover:bg-[#e67310] text-white font-bold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 uppercase tracking-wide text-sm disabled:bg-gray-400 disabled:cursor-not-allowed disabled:shadow-none"
               disabled={product.quantity === 0}
@@ -275,9 +275,9 @@ const ProductDetail = () => {
               </svg>
               Thêm vào giỏ hàng
             </button>
-            <button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 uppercase tracking-wide text-sm">
+            {/* <button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 uppercase tracking-wide text-sm">
               Mua ngay
-            </button>
+            </button> */}
           </div>
         </div>
       </div>

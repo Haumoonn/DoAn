@@ -25,7 +25,7 @@ const getUserById = async (req, res) => {
 
         // Chỉ SELECT những cột thực sự tồn tại trong table users của bạn
         const [rows] = await db.query(
-            "SELECT id, username, email, password, role, created_at FROM users WHERE id = ?", 
+            "SELECT * FROM users WHERE id = ?", 
             [id]
         );
 

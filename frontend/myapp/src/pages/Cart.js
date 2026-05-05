@@ -174,26 +174,26 @@ const Cart = () => {
                   
                   {/* Bộ tăng giảm số lượng */}
                   <div className="flex items-center bg-gray-50 rounded-lg border">
-    <button 
-      onClick={() => handleQtyChange(item.id, item.quantity - 1)}
-      className="px-3 py-1 hover:text-blue-600 disabled:opacity-30"
-      disabled={item.quantity <= 1 || isUpdatingId === item.id}
-    >
-      -
-    </button>
-    
-    <span className={`px-3 font-semibold w-10 text-center ${isUpdatingId === item.id ? 'animate-pulse text-blue-400' : ''}`}>
-      {item.quantity}
-    </span>
-    
-    <button 
-      onClick={() => handleQtyChange(item.id, item.quantity + 1)}
-      className="px-3 py-1 hover:text-blue-600 disabled:opacity-30"
-      disabled={isUpdatingId === item.id}
-    >
-      +
-    </button>
-  </div>
+                    <button 
+                      onClick={() => handleQtyChange(item.id, item.quantity - 1)}
+                      className="px-3 py-1 hover:text-blue-600 disabled:opacity-30"
+                      disabled={item.quantity <= 1 || isUpdatingId === item.id}
+                    >
+                      -
+                    </button>
+                
+                <span className={`px-3 font-semibold w-10 text-center ${isUpdatingId === item.id ? 'animate-pulse text-blue-400' : ''}`}>
+                  {item.quantity}
+                </span>
+                
+                <button 
+                  onClick={() => handleQtyChange(item.id, item.quantity + 1)}
+                  className="px-3 py-1 hover:text-blue-600 disabled:opacity-30"
+                  disabled={isUpdatingId === item.id}
+                >
+                  +
+                </button>
+              </div>
                   
                   <div className="ml-6 text-right min-w-[100px]">
                     <p className="font-bold text-gray-900">{new Intl.NumberFormat('vi-VN').format(item.subtotal)}đ</p>

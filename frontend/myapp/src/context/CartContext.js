@@ -25,30 +25,46 @@ const cartReducer = (state, action) => {
       };
     
     case 'ADD_ITEM':
-      const existingItem = state.items.find(item => item.id === action.payload.id);
-      let newItems;
-      if (existingItem) {
-        newItems = state.items.map(item =>
-          item.id === action.payload.id
-            ? { ...item, quantity: (item.quantity || 0) + 1 }
-            : item
-        );
-      } else {
-        newItems = [...state.items, { ...action.payload, quantity: 1 }];
-      }
-      return {
-        ...state,
-        items: newItems,
-        totalItems: state.totalItems + 1,
-        totalPrice: state.totalPrice + action.payload.price
-      };
-    
-    case 'UPDATE_QUANTITY':
-      const updatedItems = state.items.map(item =>
-        item.id === action.payload.id
-          ? { ...item, quantity: action.payload.quantity }
-          : item
-      );
+  const existingItem = state.items.find(item => item.id === action.payload.id);
+  let newItems;
+  if (existingItem) {
+    newItems = state.items.map(item =>
+      item.id === action.payload.id
+        ? { 
+            ...item, 
+            quantity: (item.quantity || 0) + 1,
+            // ✅ Tính subtotal
+            subtotal: (item.price * ((item.quantity || 0) + 1))
+          }
+        : item
+    );
+  } else {
+    newItems = [...state.items, { 
+      ...action.payload, 
+      quantity: 1,
+      // ✅ Chuẩn hóa displayPrice & subtotal
+      displayPrice: action.payload.sale_price || action.payload.price || 0,
+      subtotal: action.payload.price || 0
+    }];
+  }
+  return {
+    ...state,
+    items: newItems,
+    totalItems: state.totalItems + 1,
+    totalPrice: state.totalPrice + (action.payload.price || 0)
+  };
+
+// ✅ Sửa UPDATE_QUANTITY
+case 'UPDATE_QUANTITY':
+  const updatedItems = state.items.map(item =>
+    item.id === action.payload.id
+      ? { 
+          ...item, 
+          quantity: action.payload.quantity,
+          subtotal: item.price * action.payload.quantity // ✅ Tính lại subtotal
+        }
+      : item
+  );
       return {
         ...state,
         items: updatedItems,

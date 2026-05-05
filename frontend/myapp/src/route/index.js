@@ -9,6 +9,9 @@ import ProductDetail from '../pages/Product/ProductDetail ';
 import CategoryProducts from '../pages/Product/Product_Category';
 import Cart from '../pages/Cart';
 import UserOrders from '../pages/order/UserOrders';
+import OrderDetail from '../pages/order/OrderDetail';
+import SaleProducts from '../pages/Product/SaleProducts ';
+import SearchProducts from '../pages/Product/SearchProducts';
 // Bạn có thể thêm các trang khác vào đây sau này
 // import ProductDetail from '../pages/ProductDetail';
 
@@ -38,16 +41,21 @@ const publicRoutes = [
     { path: '/ordering-guide', component: OrderingGuide },
     { path: '/products', component: AllProducts },
     { path: '/new-products', component: NewProducts },
+    { path: '/sale-products', component: SaleProducts},
+    { path: 'search', component :SearchProducts},
     { path: '/products/:id', component: ProductDetail },
     { path: '/category/:slug/:id', component: CategoryProducts },
     { path: '/cart', component: Cart },
-    { path: '/orders', component: UserOrders }
+    { path: '/orders', component: UserOrders },
+    { path: '/orders/:id', component: OrderDetail}
 ];
 
 // 2. Những đường dẫn bảo mật, phải đăng nhập (Private Routes)
 const privateRoutes = [
     { path: '/orders', component: UserOrders } ,
+    { path: '/cart', component: Cart },
     { path: '/profile', component: ProfilePage },
+    { path: 'orders/:id', component: OrderDetail}
 
 ];
 

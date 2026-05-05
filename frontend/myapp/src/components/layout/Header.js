@@ -2,9 +2,19 @@ import React, {useEffect, useState, useCallback} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../../assets/Logo.png';
 import { useCart } from '../../context/CartContext';
+import { useSearch } from '../../hooks/useSearch';
 const Header = () => {
   const navigate = useNavigate();
   const { cart } = useCart();
+
+  const { searchState, handleSearch, updateSearchParams  } = useSearch();
+  useEffect(() => {
+      if (window.location.pathname === '/search') {
+        const input = document.querySelector('input[name="keyword"]');
+        input?.focus();
+      }
+    }, []);
+
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -26,9 +36,6 @@ const Header = () => {
       setUser(null);
     }
   }, []);
-
-
-  // ✅ 2. Get cart count - HOÀN CHỈNH
   
   
 
@@ -92,10 +99,10 @@ const Header = () => {
   };
 
  // ✅ GIỮ useEffect NÀY THÔI:
-useEffect(() => {
-  getUserFromStorage();
-  fetchCategories();
-}, [getUserFromStorage, fetchCategories]);
+  useEffect(() => {
+    getUserFromStorage();
+    fetchCategories();
+  }, [getUserFromStorage, fetchCategories]);
 
   // ✅ 6. Storage listener - GỘP CHUNG
   useEffect(() => {
@@ -170,12 +177,21 @@ const cartCount = cart.totalItems || 0;
 
           {/* Search Bar */}
           <div className="flex-grow max-w-md xl:max-w-xl relative">
-            <input 
-              type="text" 
-              placeholder="Tìm kiếm sản phẩm..." 
+            <input
+              type="text"
+              name="keyword"
+              placeholder="Tìm kiếm sản phẩm..."
               className="w-full py-2 px-4 rounded-sm outline-none text-sm text-gray-700 placeholder:italic"
+              value={searchState.keyword}
+              onChange={(e) => updateSearchParams({ keyword: e.target.value })}  // ← fix
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleSearch({ keyword: searchState.keyword });
+              }}
             />
-            <button className="absolute right-3 top-2 text-gray-400">
+            <button 
+              className="absolute right-3 top-2 text-gray-400"
+              onClick={() => handleSearch({ keyword: searchState.keyword })}  // ← truyền keyword hiện tại
+              >
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -296,41 +312,34 @@ const cartCount = cart.totalItems || 0;
           <nav className="flex-grow flex items-center justify-between h-full">
       
             {/* SẢN PHẨM MỚI */}
-            <div className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors border-r border-white/20 px-2">
-               <Link to="/new-products" className="flex items-center gap-2">
+            <div onClick={()=> navigate('/new-products')} className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors border-r border-white/20 px-2">
                   <span className="bg-[#ff9800] text-[9px] px-1 rounded-[2px] text-white">NEW</span>
                   <span className="uppercase whitespace-nowrap">Sản phẩm mới</span>
-               </Link>
               
             </div>
 
-            {/* CHƯƠNG TRÌNH KH THÂN THIẾT */}
-            <div className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors border-r border-white/20 px-2">
-              <div className="w-6 h-6 bg-[#e91e63] rounded-full flex items-center justify-center flex-shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
-                </svg>
+            <div onClick={()=> navigate('/sale-products')} className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors border-r border-white/20 px-2">
+              <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center flex-shrink-0">
+                <span className="h-5 w-4">🔥</span>
               </div>
               <div className="flex flex-col leading-tight">
-                <span className="uppercase whitespace-nowrap">Chương trình</span>
-                <span className="uppercase whitespace-nowrap">KH thân thiết</span>
+                <span className="uppercase whitespace-nowrap">SẢN PHẨM</span>
+                <span className="uppercase whitespace-nowrap">KHUYẾN MÃI</span>
               </div>
             </div>
 
             {/* HỆ THỐNG CỬA HÀNG */}
-            <div className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors border-r border-white/20 px-2">
-              <Link to={'/about'} className="flex items-center gap-2">
+            <div  onClick={()=>navigate('/about')} className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors border-r border-white/20 px-2">
                   <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center flex-shrink-0 text-[#66c0eb]">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                     </svg>
                   </div>
                   <span className="uppercase whitespace-nowrap">Hệ thống cửa hàng</span>
-              </Link>
             </div>
 
             {/* GIAO HÀNG TỪ 100.000Đ */}
-            <div className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors px-2">
+            <div onClick={()=>navigate('/ordering-guide')} className="flex-1 flex items-center justify-center gap-2 h-full cursor-pointer hover:bg-white/10 transition-colors px-2">
               <div className="w-6 h-6 bg-white rounded-full flex items-center justify-center flex-shrink-0 text-[#66c0eb]">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />

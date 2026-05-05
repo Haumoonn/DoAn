@@ -193,10 +193,7 @@ const deleteProduct = async (req, res) => {
 // API: SẢN PHẨM BÁN CHẠY (Bán trên 5 sản phẩm)
 const getBestSellingProducts = async (req, res) => {
     try {
-        const { 
-            limit = 10,        // Lấy Top 10
-            min_sold = 5       // Điều kiện: tổng số lượng bán > 5 sản phẩm (từ nhiều đơn)
-        } = req.query;
+        const { limit = 10 } = req.query;
 
         const sql = `
             SELECT 
@@ -205,70 +202,48 @@ const getBestSellingProducts = async (req, res) => {
                 p.price,
                 p.sale_price,
                 p.status,
-                p.quantity as stock,     
+                p.quantity as stock,
                 p.thumbnail,
                 p.category_id,
-                p.gallaries,
-                SUM(od.quantity) as total_sold,       
-                COUNT(DISTINCT od.order_id) as total_orders,
-                SUM(od.quantity * od.price) as total_revenue 
+                p.created_at,
+                COALESCE(SUM(od.quantity), 0) as total_sold
             FROM products p
-            INNER JOIN order_details od ON p.id = od.product_id
-            INNER JOIN orders o ON od.order_id = o.id 
-            WHERE o.status = 'completed'                 -- Chỉ tính các đơn đã hoàn thành
-              AND od.product_id IS NOT NULL
+            LEFT JOIN order_details od ON p.id = od.product_id
+            LEFT JOIN orders o ON od.order_id = o.id
+                AND o.status = 'completed'
+            WHERE p.status = TRUE
             GROUP BY 
-                p.id, p.name, p.price, p.sale_price, 
-                p.status, p.quantity, p.thumbnail, 
-                p.category_id, p.gallaries
-            HAVING SUM(od.quantity) > ?                  -- ✅ Tổng số lượng bán > 5 (từ nhiều đơn, tất cả thời gian)
-                   AND COUNT(DISTINCT od.order_id) >= 1   -- ✅ Đảm bảo có ít nhất 1 đơn hàng
-            ORDER BY total_sold DESC                      -- Ưu tiên thằng bán được nhiều nhất
+                p.id, p.name, p.price, p.sale_price,
+                p.status, p.quantity, p.thumbnail,
+                p.category_id, p.created_at
+            ORDER BY total_sold DESC
             LIMIT ?
         `;
 
-        // Thực thi query với tham số từ req.query (không cần days nữa)
-        const [rows] = await db.query(sql, [
-            parseInt(min_sold), 
-            parseInt(limit)
-        ]);
+        const [rows] = await db.query(sql, [parseInt(limit)]);
 
-        // Xử lý định dạng dữ liệu
         const data = rows.map(item => ({
-            ...item,
-            gallaries: item.gallaries ? JSON.parse(item.gallaries) : [],
-            
-            formatted_revenue: new Intl.NumberFormat('vi-VN', { 
-                style: 'currency', 
-                currency: 'VND' 
-            }).format(item.total_revenue || 0),
-            
-            stock_status: item.stock > 0 ? `Còn ${item.stock} sản phẩm` : "Hết hàng",
-            
-            // ✅ Đánh dấu sản phẩm bán chạy
-            is_best_seller: item.total_sold > parseInt(min_sold),
-            
-            // Sản phẩm siêu hot (>= 50 sản phẩm)
-            is_trending: item.total_sold >= 50
+            id:         item.id,
+            name:       item.name,
+            price:      item.price,
+            sale_price: item.sale_price,
+            thumbnail:  item.thumbnail,
+            stock:      item.stock,
+            created_at: item.created_at,
+            total_sold: item.total_sold
         }));
 
         res.status(200).json({
             success: true,
             count: data.length,
-            message: `Top ${limit} sản phẩm bán chạy nhất mọi thời gian (tổng bán > ${min_sold} sản phẩm)`,
-            data,
-            filters: {
-                min_sold: parseInt(min_sold),
-                limit: parseInt(limit),
-                time_range: "Tất cả thời gian"
-            }
+            data
         });
 
     } catch (error) {
-        console.error("Lỗi API Best Sellers:", error);
-        res.status(500).json({ 
-            success: false, 
-            message: "Lỗi hệ thống khi lấy dữ liệu thống kê" 
+        console.error('Lỗi API Best Sellers:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Lỗi hệ thống'
         });
     }
 };
@@ -352,6 +327,133 @@ const getProductsByCategoryId = async (req, res) => {
     });
   }
 };
+
+// API: lấy sản phẩm có giá khuyến mãi
+const getSaleProducts = async (req, res) => {
+    try {
+        const { limit = 20 } = req.query;
+
+        const [rows] = await db.query(`
+            SELECT 
+                id,
+                name,
+                price,
+                sale_price,
+                thumbnail,
+                quantity,
+                created_at,
+                ROUND((price - sale_price) / price * 100) as discount_percent
+            FROM products
+            WHERE status = TRUE
+              AND sale_price IS NOT NULL
+              AND sale_price > 0
+              AND sale_price < price
+            ORDER BY discount_percent DESC
+            LIMIT ?
+        `, [parseInt(limit)]);
+
+        const data = rows.map(item => ({
+            id:               item.id,
+            name:             item.name,
+            price:            item.price,
+            sale_price:       item.sale_price,
+            thumbnail:        item.thumbnail,
+            quantity:         item.quantity,
+            created_at:       item.created_at,
+            discount_percent: item.discount_percent
+        }));
+
+        res.status(200).json({
+            success: true,
+            count: data.length,
+            data
+        });
+
+    } catch (error) {
+        console.error('Lỗi getSaleProducts:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Lỗi hệ thống'
+        });
+    }
+};
+const searchProducts = async (req, res) => {
+  try {
+    // 1. Lấy và ép kiểu các tham số từ query string
+    const { 
+      keyword = "", 
+      minPrice, 
+      maxPrice, 
+      page = 1, 
+      limit = 10 
+    } = req.query;
+
+    const limitNum = parseInt(limit) || 10;
+    const pageNum = parseInt(page) || 1;
+    const offsetNum = (pageNum - 1) * limitNum;
+
+    // 2. Khởi tạo câu truy vấn gốc
+    let query = `SELECT * FROM products WHERE status = 1`;
+    let countQuery = `SELECT COUNT(*) as total FROM products WHERE status = 1`;
+    let params = [];
+
+    // 3. Xây dựng điều kiện tìm kiếm động
+    let filterSql = "";
+
+    if (keyword.trim()) {
+      filterSql += ` AND name LIKE ?`;
+      params.push(`%${keyword.trim()}%`);
+    }
+
+    if (minPrice && !isNaN(minPrice)) {
+      filterSql += ` AND price >= ?`;
+      params.push(Number(minPrice));
+    }
+
+    if (maxPrice && !isNaN(maxPrice)) {
+      filterSql += ` AND price <= ?`;
+      params.push(Number(maxPrice));
+    }
+
+    // 4. Thực hiện đếm tổng số sản phẩm trước (để phân trang)
+    const [countResult] = await db.query(countQuery + filterSql, params);
+    const totalItems = countResult[0].total;
+    const totalPages = Math.ceil(totalItems / limitNum);
+
+    // 5. Thêm sắp xếp và phân trang vào câu truy vấn chính
+    // QUAN TRỌNG: Dùng .query() thay vì .execute() để tránh lỗi LIMIT/OFFSET
+    const finalQuery = query + filterSql + ` ORDER BY created_at DESC LIMIT ? OFFSET ?`;
+    
+    // Thêm tham số cho LIMIT và OFFSET
+    const finalParams = [...params, limitNum, offsetNum];
+
+    console.log("SQL:", finalQuery);
+    console.log("Params:", finalParams);
+
+    const [rows] = await db.query(finalQuery, finalParams);
+
+    // 6. Trả về kết quả
+    res.json({
+      success: true,
+      data: rows,
+      pagination: {
+        totalItems,
+        totalPages,
+        currentPage: pageNum,
+        limit: limitNum
+      }
+    });
+
+  } catch (error) {
+    console.error("Search error detailed:", error);
+    res.status(500).json({
+      success: false,
+      message: "Đã có lỗi xảy ra khi tìm kiếm sản phẩm.",
+      error: error.message // Chỉ nên dùng khi đang dev
+    });
+  }
+};
+
 module.exports = { 
     getProducts,
     getProductById, 
@@ -360,5 +462,7 @@ module.exports = {
     deleteProduct, 
     getBestSellingProducts,
     getNewProducts,
-    getProductsByCategoryId
+    getProductsByCategoryId,
+    getSaleProducts,
+    searchProducts
  };
